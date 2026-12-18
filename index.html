@@ -31,29 +31,38 @@
         <input type="range" id="sens" min="1" max="10" step="1" value="1">
     </div>
     <script type="module">
+    //-------------IMPORTS------------//
     import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
     import * as THREE from 'three';
+    //-------------IMPORTS------------//
 
+    //-------------SCENES-------------//
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x87ceeb);
+    //-------------SCENES-------------//
 
     //----------------CAMERA---------------//
     const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
     camera.position.set(0, 1.6, 5);
     //----------------CAMERA---------------//
 
+    //----------------RENDERER---------------//
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(innerWidth, innerHeight);
     document.body.appendChild(renderer.domElement);
+    //----------------RENDERER---------------//
 
+    //----------------FLOOR----------------//
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(50, 50),
       new THREE.MeshStandardMaterial({ color: 0x556b2f })
     );
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
+    //----------------FLOOR----------------//
 
-    const colors = [0xff6600, 0x3366ff, 0xcc3399, 0xffcc00];
+    //----------------PROPS--------------//
+    /*const colors = [0xff6600, 0x3366ff, 0xcc3399, 0xffcc00];
     const positions = [[-6, -6], [6, -6], [-6, 6], [6, 6]];
     for (let i = 0; i < positions.length; i++) {
         const [x, z] = positions[i];
@@ -63,13 +72,66 @@
         );
         pillar.position.set(x, 1.5, z);
         scene.add(pillar);
+    }*/
+    
+    const hallwayWidth = 18;
+    const hallwayLength = 16;
+    const wallHeight = 10;
+    const wallThickness = 0.2;
+
+    const wallMaterial = new THREE.MeshStandardMaterial({ color: 0xd9d2c5 });
+    const ceilingMaterial = new THREE.MeshStandardMaterial({ color: 0xf0f0f0 });
+    const mainDoorMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff });
+
+    function addBox(width, height, depth, x, y, z, material) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+        mesh.position.set(x, y, z);
+        scene.add(mesh);
+        return mesh;
     }
+
+    const sideOffset = hallwayWidth / 2 + wallThickness / 2;
+    const endOffset = hallwayLength / 2 + wallThickness / 2;
+
+    // ceiling
+    addBox(hallwayWidth, 0.2, hallwayLength, 0, wallHeight + 0.1, -hallwayLength / 2, ceilingMaterial);
+
+    // left and right walls
+    addBox(wallThickness, wallHeight, hallwayLength, -sideOffset, wallHeight / 2, -hallwayLength / 2, wallMaterial);
+    addBox(wallThickness, wallHeight, hallwayLength, sideOffset, wallHeight / 2, -hallwayLength / 2, wallMaterial);
+
+    // far end wall
+    addBox(hallwayWidth + wallThickness * 2, wallHeight, wallThickness, 0, wallHeight / 2, -endOffset - 5, wallMaterial);
+
+    // front wall with a doorway
+    const doorWidth = 3;
+    const doorHeight = 4;
+    const frontWidth = hallwayWidth + wallThickness * 2;
+    const frontPieceWidth = (frontWidth - doorWidth) / 2;
+    const frontPieceOffset = doorWidth / 2 + frontPieceWidth / 2;
+
+    // left and right of the door
+    addBox(frontPieceWidth, wallHeight, wallThickness, -frontPieceOffset, wallHeight / 2, 0, wallMaterial);
+    addBox(frontPieceWidth, wallHeight, wallThickness, frontPieceOffset, wallHeight / 2, 0, wallMaterial);
+
+    // above the door
+    addBox(doorWidth, wallHeight - doorHeight, wallThickness, 0, doorHeight + (wallHeight - doorHeight) / 2, 0, wallMaterial);
+
+    // door
+    addBox(doorWidth, doorHeight, wallThickness, 0, doorHeight / 2, 0, mainDoorMaterial);
+    //----------------PROPS--------------//
 
     //----------------LIGHTING---------------//
     scene.add(new THREE.AmbientLight(0xffffff, 0.5));
     const sun = new THREE.DirectionalLight(0xffffff, 1);
     sun.position.set(5, 10, 5);
     scene.add(sun);
+
+    for (let i = doorHeight/5; i <= 4*(doorHeight/5); i += 3*(doorHeight/5)){
+        const doorGlow = new THREE.PointLight(0xffffff, 20, 12, 2);
+        doorGlow.position.set(0, i, 1.5);
+        scene.add(doorGlow);
+    }
     //----------------LIGHTING---------------//
 
     //----------------CONTROLS---------------//
@@ -93,13 +155,17 @@
     const keys = {};
     addEventListener('keydown', (e) => { keys[e.code] = true; });
     addEventListener('keyup', (e) => { keys[e.code] = false; });
+    //----------------KEY_INPUTS--------------//
 
+    //----------------RESIZE--------------//
     addEventListener('resize', () => {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(innerWidth, innerHeight);
     });
+    //----------------RESIZE--------------//
 
+    //----------------PLAYER_SETTINGSS---------------//
     const clock = new THREE.Clock();
     const speed = 5;
     const eyeHeight = 1.6;
@@ -107,7 +173,9 @@
     const jumpSpeed = 7;
     let velocityY = 0;
     let onGround = true;
+    //----------------PLAYER_SETTINGSS---------------//
 
+    //----------------ANIMATION_LOOP---------------//
     renderer.setAnimationLoop(() => {
     const delta = clock.getDelta();
 
@@ -123,7 +191,7 @@
         onGround = false;
         }
     }
-    //----------------KEY_INPUTS--------------//
+    
     velocityY -= gravity * delta;
     camera.position.y += velocityY * delta;
 
@@ -135,6 +203,7 @@
 
     renderer.render(scene, camera);
     });
+    //----------------ANIMATION_LOOP---------------//
   </script>
 </body>
 </html>
