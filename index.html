@@ -81,7 +81,7 @@
     sensValue.textContent = sensSlider.value;
     controls.pointerSpeed = Number(sensSlider.value);
     });
-    
+
     controls.pointerSpeed = Number(sensSlider.value);
     const overlay = document.getElementById('overlay');
     document.addEventListener('click', (e) => {
@@ -102,6 +102,11 @@
 
     const clock = new THREE.Clock();
     const speed = 5;
+    const eyeHeight = 1.6;
+    const gravity = 20;
+    const jumpSpeed = 7;
+    let velocityY = 0;
+    let onGround = true;
 
     renderer.setAnimationLoop(() => {
     const delta = clock.getDelta();
@@ -112,8 +117,21 @@
         const length = Math.hypot(forward, right) || 1;
         controls.moveForward((forward / length) * speed * delta);
         controls.moveRight((right / length) * speed * delta);
+
+        if (keys.Space && onGround) {
+        velocityY = jumpSpeed;
+        onGround = false;
+        }
     }
     //----------------KEY_INPUTS--------------//
+    velocityY -= gravity * delta;
+    camera.position.y += velocityY * delta;
+
+    if (camera.position.y <= eyeHeight) {
+        camera.position.y = eyeHeight;
+        velocityY = 0;
+        onGround = true;
+    }
 
     renderer.render(scene, camera);
     });
